@@ -189,6 +189,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const addSlideButton = document.getElementById("addSlideButton");
   const setButton = document.getElementById("setButton");
   const deleteButton = document.getElementById("deleteButton");
+  const resetButton = document.getElementById("resetButton");
 
   function updateSlideControls() {
     slides = Array.from(track.children);
@@ -288,6 +289,20 @@ window.addEventListener("DOMContentLoaded", () => {
     saveCarousel();
   }
 
+  // Clear all slides and persist empty carousel
+  function resetCarousel() {
+    // remove all slide nodes
+    while (track.firstChild) track.removeChild(track.firstChild);
+    slides = Array.from(track.children);
+    currentIndex = 0;
+    updateButtons();
+    updateSlideControls();
+    // ensure track transform is reset
+    track.style.transform = "";
+    // persist an empty slides array to backend
+    saveCarousel();
+  }
+
   if (modeSelect)
     modeSelect.addEventListener("change", () => showModeControls());
   if (slideSelector)
@@ -311,6 +326,17 @@ window.addEventListener("DOMContentLoaded", () => {
       deleteSlideAt(pos);
     });
   }
+
+  if (resetButton)
+    resetButton.addEventListener("click", () => {
+      if (
+        !confirm(
+          "Reset carousel? This will remove all slides and cannot be undone."
+        )
+      )
+        return;
+      resetCarousel();
+    });
 
   // --- persistence: save/load carousel to backend ---
   async function saveCarousel() {
