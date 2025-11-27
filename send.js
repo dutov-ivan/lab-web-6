@@ -60,7 +60,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function addSlide(
     { text = "", backgroundColor = "#ffffff", textColor = "#000000" } = {},
-    position = null
+    position = null,
+    options = { skipSave: false, skipShow: false }
   ) {
     const slide = document.createElement("div");
     slide.className = "slide";
@@ -82,8 +83,9 @@ window.addEventListener("DOMContentLoaded", () => {
       position === null
         ? slides.length - 1
         : Math.min(position, slides.length - 1);
-    showSlide(newIndex);
+    if (!options.skipShow) showSlide(newIndex);
     updateSlideControls();
+    if (!options.skipSave) saveCarousel();
   }
 
   function escapeHtml(unsafe) {
@@ -138,7 +140,9 @@ window.addEventListener("DOMContentLoaded", () => {
           if (parsed === null) return; // validation failed, abort submit
           pos = parsed;
         }
-        addSlide({ text: itemText, backgroundColor, textColor }, pos);
+        addSlide({ text: itemText, backgroundColor, textColor }, pos, {
+          skipSave: false,
+        });
         if (posInput)
           posInput.value = String(
             Math.max(0, Math.min(pos + 1, slides.length))
@@ -266,6 +270,8 @@ window.addEventListener("DOMContentLoaded", () => {
     s.style.color = fg;
     s.innerHTML = `<div class="slide-inner">${escapeHtml(text)}</div>`;
     updateSlideControls();
+    // persist change
+    saveCarousel();
   }
 
   function deleteSlideAt(pos) {
@@ -279,6 +285,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (slides.length) showSlide(currentIndex);
     updateButtons();
     updateSlideControls();
+    saveCarousel();
   }
 
   if (modeSelect)
@@ -305,6 +312,64 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // --- persistence: save/load carousel to backend ---
+  async function saveCarousel() {
+    try {
+      const data = Array.from(track.children).map((s) => {
+        return {
+          text: s.querySelector(".slide-inner")?.textContent || "",
+          backgroundColor: s.style.background || s.style.backgroundColor || "",
+          textColor: s.style.color || "",
+        };
+      });
+      const resp = await fetch("save.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slides: data }),
+      });
+      if (!resp.ok) {
+        console.error("Failed to save carousel:", resp.statusText);
+      } else {
+        const json = await resp.json().catch(() => null);
+        if (json && json.status !== "ok")
+          console.warn("save.php response:", json);
+      }
+    } catch (err) {
+      console.error("Error saving carousel:", err);
+    }
+  }
+
+  async function loadCarousel() {
+    try {
+      const resp = await fetch("load.php", { method: "GET" });
+      if (!resp.ok) {
+        console.warn("load.php returned:", resp.statusText);
+        return;
+      }
+      const json = await resp.json().catch(() => null);
+      const loaded = json && Array.isArray(json.slides) ? json.slides : [];
+      // populate slides without triggering save on each addition
+      loaded.forEach((s) => {
+        addSlide(
+          {
+            text: s.text || "",
+            backgroundColor: s.backgroundColor || "#ffffff",
+            textColor: s.textColor || "#000000",
+          },
+          null,
+          { skipSave: true, skipShow: true }
+        );
+      });
+      // after loading show first slide and update controls
+      slides = Array.from(track.children);
+      if (slides.length) showSlide(0);
+      updateSlideControls();
+      updateButtons();
+    } catch (err) {
+      console.error("Error loading carousel:", err);
+    }
+  }
+
   updateSlideControls();
   showModeControls();
 
@@ -315,4 +380,6 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   updateButtons();
+  // load saved carousel state from backend
+  loadCarousel();
 });
