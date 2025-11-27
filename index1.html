@@ -45,18 +45,86 @@
           <h2>Featured book: Surreal by Michèle Gerber Klein</h2>
         </div>
         <div id="main-content">
-          <div>
-            <img
-              src="img/home/first-book.jpg"
-              alt="Red cover of book 'Surreal'"
-            />
-          </div>
-          <div>
-            <img
-              src="img/home/second-book.png"
-              alt="Blue cover of book 'Surreal'"
-            />
-          </div>
+          <form class="carousel-form" novalidate>
+            <div class="form-row">
+              <label for="modeSelect">Mode</label>
+              <select id="modeSelect" name="modeSelect">
+                <option value="insert">Insert</option>
+                <option value="edit">Edit</option>
+                <option value="delete">Delete</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="itemText">Carousel item text</label>
+              <input id="itemText" name="itemText" type="text" required />
+            </div>
+
+            <div class="form-row">
+              <label for="backgroundColor">Background color</label>
+              <input
+                id="backgroundColor"
+                name="backgroundColor"
+                type="color"
+                value="#ffffff"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <label for="textColor">Text color</label>
+              <input
+                id="textColor"
+                name="textColor"
+                type="color"
+                value="#000000"
+                required
+              />
+            </div>
+            <div class="form-row" id="position-controls">
+              <label for="insertPosition">Position</label>
+              <input
+                id="insertPosition"
+                name="insertPosition"
+                type="number"
+                min="0"
+                value="0"
+              />
+              <small
+                >For insert: 0 = before first; for delete: 0 = first
+                slide.</small
+              >
+            </div>
+
+            <div class="form-row" id="edit-controls" style="display: none">
+              <label for="slideSelector">Select slide to edit</label>
+              <select id="slideSelector" name="slideSelector">
+                <!-- options populated by JS -->
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button id="addSlideButton" type="submit" class="btn btn-primary">
+                Add slide
+              </button>
+              <button
+                id="setButton"
+                type="button"
+                class="btn"
+                style="display: none"
+              >
+                Set
+              </button>
+              <button
+                id="deleteButton"
+                type="button"
+                class="btn btn-danger"
+                style="display: none"
+              >
+                Delete
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </main>
@@ -143,5 +211,6 @@
       >
     </footer>
     <!-- Hamburger/menu behavior handled via pure CSS (checkbox + :checked). JS removed. -->
+    <script src="send.js"></script>
   </body>
 </html>
