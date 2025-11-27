@@ -1,8 +1,11 @@
-/* Use Inter for UI and Playfair Display for headings/quotes — chosen for legibility
-   and typographic contrast. */
+/* =============================
+   FONTS
+   ============================= */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap");
 
-/* Theme color variables — tweak here to change the site's palette. */
+/* =============================
+   THEME VARIABLES
+   ============================= */
 :root {
   --deep-blue: #1b3a7a;
   --sky-blue: #3778ff;
@@ -11,6 +14,9 @@
   --light-beige: #f9f3e6;
 }
 
+/* =============================
+   RESET + BASE ELEMENTS
+   ============================= */
 * {
   margin: 0;
   padding: 0;
@@ -42,10 +48,12 @@ h1 {
   font-size: 40px;
   font-weight: 700;
 }
+
 h2 {
   line-height: 1;
   font-size: 24px;
 }
+
 .quote {
   font-family: "Playfair Display", serif;
   font-size: 24px;
@@ -53,7 +61,18 @@ h2 {
   font-style: italic;
 }
 
-/* Utility: visually hide but keep accessible for screen readers */
+nav,
+header,
+footer,
+main > div,
+div > div {
+  padding: 8px;
+}
+
+.hamburger {
+  display: none;
+}
+
 .visually-hidden {
   position: absolute !important;
   height: 1px;
@@ -66,7 +85,9 @@ h2 {
   margin: -1px;
 }
 
-/* Layout: use CSS Grid for the overall page structure for responsive control */
+/* =============================
+   LAYOUT: GRID AREAS
+   ============================= */
 body {
   overflow-x: hidden;
   position: relative;
@@ -74,8 +95,18 @@ body {
   grid-template-columns: repeat(5, 1fr);
   grid-template-rows: auto auto auto auto auto auto;
   font-family: "Inter", sans-serif;
+  background: linear-gradient(
+    180deg,
+    var(--sky-blue) 0%,
+    var(--main-beige) 27.4%
+  );
+  color: black;
+  font-size: 14px;
 }
 
+/* =============================
+   HEADER
+   ============================= */
 header {
   grid-column: 1 / -2;
   display: flex;
@@ -83,27 +114,35 @@ header {
   align-items: center;
   padding: 24px 96px 16px 96px;
 }
+
 #company-heading {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 16px;
 }
+
 #company-heading img {
   height: 100px;
   width: 100px;
 }
+
 #company-heading .quote {
   font-size: 32px;
   max-width: 256px;
 }
 
+/* =============================
+   MAIN AREA
+   ============================= */
 main {
   grid-column: 1 / -2;
   grid-row: 2 / -2;
   display: grid;
   grid-template-columns: 1fr 3fr;
+  grid-template-rows: auto;
 }
+
 #additional {
   grid-column: 1 / 2;
   display: flex;
@@ -116,6 +155,7 @@ main {
   align-self: flex-start;
   min-height: 100%;
 }
+
 #main-display {
   grid-column: 2 / -2;
   display: flex;
@@ -127,12 +167,16 @@ main {
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
 }
+
 #description {
   display: flex;
   align-items: center;
   color: var(--rose);
 }
 
+/* =============================
+   NAVIGATION
+   ============================= */
 nav {
   grid-row: 1 / -2;
   display: flex;
@@ -140,6 +184,7 @@ nav {
   justify-content: flex-end;
   padding: 16px;
 }
+
 nav ul {
   padding-top: 33%;
   list-style: none;
@@ -147,10 +192,12 @@ nav ul {
   flex-direction: column;
   gap: 32px;
 }
+
 nav a {
   text-decoration: none;
   color: var(--deep-blue);
 }
+
 #active-page {
   text-decoration: underline;
   color: var(--deep-blue);
@@ -170,10 +217,14 @@ nav li {
   z-index: 10;
   transition: transform 0.3s ease;
 }
+
 nav li:hover {
   transform: scale(1.2);
 }
 
+/* =============================
+   FOOTER
+   ============================= */
 footer {
   grid-column: 1 / -1;
   display: flex;
@@ -183,22 +234,27 @@ footer {
   background-color: var(--deep-blue);
   padding: 16px;
 }
+
 #footer-content {
   display: flex;
   gap: 16px;
   align-items: center;
 }
+
 .social-icon {
   width: 48px;
   height: 48px;
 }
+
 footer .social-icon:hover {
   transform: scale(1.2);
 }
+
 footer .social-icon {
   filter: invert(1);
   transition: transform 0.3s ease;
 }
+
 #explore-more {
   font-style: italic;
   text-decoration: underline;
@@ -213,10 +269,12 @@ footer .social-icon {
   flex: 1 1 auto;
   min-height: 0;
 }
+
 #main-content > div {
   flex: 1 1 0;
   min-width: 0;
 }
+
 #main-content > div img {
   display: block;
   width: 100%;
@@ -224,17 +282,21 @@ footer .social-icon {
   object-fit: contain;
   max-width: 100%;
 }
+
 #read-more {
   display: block;
   font-weight: 700;
 }
 
-/* Responsive adjustments and CSS-only hamburger/menu (checkbox state) — avoids JS so menu remains usable
-   even when scripts are disabled; preserves focus and accessibility. */
+/* =============================
+   MEDIA QUERIES
+   ============================= */
+
 @media (max-width: 992px) {
   #overlay {
     display: none;
   }
+
   .hamburger {
     display: flex;
     flex-direction: column;
@@ -250,19 +312,24 @@ footer .social-icon {
     border-radius: 2px;
     transition: transform 0.25s ease, opacity 0.2s ease;
   }
+
+  /* make label behave like a button when focused */
   .hamburger:focus-visible {
     outline: 2px solid var(--deep-blue);
     outline-offset: 2px;
   }
+
   body {
     grid-template-columns: 3fr 1fr;
     grid-template-rows: auto auto auto auto;
   }
+
   header {
     grid-row: 1 / 2;
     grid-column: 1 / 2;
     padding: 16px 24px;
   }
+
   nav {
     grid-column: 2 / -1;
     grid-row: 1 / 2;
@@ -285,6 +352,7 @@ footer .social-icon {
     padding-top: 16px;
     gap: 16px;
   }
+  /* Show primary nav when checkbox is checked (CSS-only) */
   #menu-toggle:checked ~ #primary-nav {
     display: flex;
     flex-direction: column;
@@ -305,12 +373,15 @@ footer .social-icon {
     display: grid;
     grid-template-columns: 1fr 2fr;
   }
+
   #additional {
     grid-column: 1 / 2;
   }
+
   #main-display {
     grid-column: 2 / -1;
   }
+
   h1 {
     font-size: 32px;
   }
@@ -320,6 +391,7 @@ footer .social-icon {
   header .quote {
     display: none;
   }
+
   main {
     grid-template-columns: 1fr;
   }
@@ -350,10 +422,12 @@ footer .social-icon {
     grid-row: 2;
     justify-self: start;
   }
+
   #main-content {
     flex-direction: column;
     justify-content: flex-start;
   }
+
   #company-heading {
     gap: 8px;
     padding: 8px;
@@ -365,6 +439,8 @@ footer .social-icon {
   header h1 {
     font-size: 28px;
   }
+
+  /* Show overlay on very small screens when menu is open */
   #menu-toggle:checked ~ .menu-overlay {
     display: block;
     position: fixed;
@@ -373,38 +449,44 @@ footer .social-icon {
     z-index: 1500;
     cursor: pointer;
   }
+  /* ensure primary nav stacks above overlay */
   #menu-toggle:checked ~ #primary-nav {
     z-index: 2000;
   }
 }
-
+/* =============================
+   HAMBURGER SLIDE-OUT WIDTH RULES
+   ============================= */
 @media (min-width: 576px) and (max-width: 992px) {
   nav #primary-nav {
     position: fixed;
     top: 0;
     right: 0;
     height: 100dvh;
-    width: 33.333vw;
+    width: 33.333vw; /* one-third of screen */
+    max-width: none;
     margin: 0;
     padding: 24px 16px;
     background: #fff;
     border-radius: 0;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-    display: flex;
+    display: flex; /* ensure visible for transform animation */
     flex-direction: column;
     gap: 16px;
     list-style: none;
     z-index: 2000;
     transform: translateX(100%);
     transition: transform 0.3s ease;
-    visibility: hidden;
-    pointer-events: none;
+    visibility: hidden; /* hidden when closed */
+    pointer-events: none; /* don't block clicks when closed */
   }
+  /* Slide-in menu when checkbox is checked */
   #menu-toggle:checked ~ #primary-nav {
     transform: translateX(0);
     visibility: visible;
     pointer-events: auto;
   }
+
   #menu-toggle:checked + .hamburger span:nth-child(1) {
     transform: translateY(8px) rotate(45deg);
   }
@@ -414,15 +496,18 @@ footer .social-icon {
   #menu-toggle:checked + .hamburger span:nth-child(3) {
     transform: translateY(-8px) rotate(-45deg);
   }
+
   #menu-toggle:checked ~ #primary-nav {
     transform: translateX(0) !important;
     visibility: visible !important;
     pointer-events: auto !important;
     display: flex !important;
   }
+
   .menu-overlay {
     display: none;
   }
+
   @media (max-width: 992px) {
     #menu-toggle:checked ~ .menu-overlay {
       display: block;
@@ -445,6 +530,7 @@ footer .social-icon {
     right: 0;
     height: 100dvh;
     width: 50vw;
+    max-width: none;
     margin: 0;
     padding: 24px 16px;
     background: #fff;
@@ -465,12 +551,23 @@ footer .social-icon {
     visibility: visible;
     pointer-events: auto;
   }
+
   nav #primary-nav li {
     text-align: center;
   }
 }
 
-/* Accessibility: reduce motion when user requests it */
+/* =============================
+   ACCESSIBILITY & MOTION
+   ============================= */
+nav a:focus-visible,
+footer a:focus-visible,
+.hamburger:focus-visible,
+#hamburger-button:focus-visible {
+  outline: 2px solid var(--deep-blue);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -479,7 +576,9 @@ footer .social-icon {
   }
 }
 
-/* Carousel: use will-change on the track to hint the compositor for smoother transforms. */
+/* =============================
+   CAROUSEL
+   ============================= */
 .carousel {
   position: relative;
   width: 100%;
@@ -529,7 +628,7 @@ footer .social-icon {
   font-size: 22px;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  z-index: 50;
+  z-index: 50; /* ensure nav sits above nearby elements */
 }
 .carousel-prev {
   left: 12px;
@@ -541,12 +640,14 @@ footer .social-icon {
   opacity: 0.45;
   cursor: default;
 }
+
 .carousel {
   box-sizing: border-box;
   flex: 1 1 0;
   min-width: 0;
   margin: 8px 0;
 }
+
 @media (max-width: 768px) {
   .carousel {
     height: 220px;
@@ -556,12 +657,15 @@ footer .social-icon {
   }
 }
 
-/* Form inside main content shares space with carousel; styling kept intentionally muted */
+/* =============================
+   FORM (stacked rows, white text, nice button)
+   ============================= */
 #main-content > form.carousel-form,
 #main-content > .carousel {
-  flex: 1 1 0;
+  flex: 1 1 0; /* make form and carousel share available space */
   min-width: 0;
 }
+
 #main-content .carousel-form {
   display: flex;
   flex-direction: column;
@@ -569,17 +673,21 @@ footer .social-icon {
   padding: 20px;
   color: #fff;
   background: transparent;
+  /* Prevent the form from stretching to fill the container
+     while allowing it to shrink on small screens */
   align-self: flex-start;
   width: 100%;
-  max-width: 400px;
+  max-width: 400px; /* do not occupy more than 400px */
   box-sizing: border-box;
 }
+
 #main-content .form-row label {
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
   color: #fff;
 }
+
 #main-content .form-row input[type="text"],
 #main-content .form-row select,
 #main-content .form-row input[type="number"] {
@@ -590,14 +698,17 @@ footer .social-icon {
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   box-sizing: border-box;
-  appearance: none;
+  appearance: none; /* nicer cross-browser select/number look */
 }
+
+/* Ensure helper/hint text appears below the input */
 #main-content .form-row small {
   display: block;
   margin-top: 6px;
   color: rgba(255, 255, 255, 0.9);
   font-size: 12px;
 }
+
 #main-content .form-row input[type="color"] {
   width: 56px;
   height: 36px;
@@ -606,6 +717,7 @@ footer .social-icon {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: #fff;
 }
+
 .form-actions {
   margin-top: 12px;
   display: flex;
@@ -613,25 +725,29 @@ footer .social-icon {
   gap: 8px;
   align-items: center;
 }
+
 #main-content .carousel-form .btn,
 #main-content .carousel-form .btn-primary {
-  padding: 10px 12px;
+  padding: 10px 12px; /* match input vertical rhythm */
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.04);
   color: #fff;
   font-weight: 700;
-  box-shadow: none;
+  box-shadow: none; /* avoid heavy shadows so it matches inputs */
   cursor: pointer;
 }
+
 #main-content .carousel-form .btn-primary:hover {
   background: rgba(255, 255, 255, 0.08);
   transform: translateY(-2px);
 }
+
 #main-content .carousel-form .btn:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.14);
   outline-offset: 2px;
 }
+
 .btn {
   padding: 10px 18px;
   border-radius: 12px;
@@ -640,15 +756,18 @@ footer .social-icon {
   font-weight: 700;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
+
 .btn-primary {
   background: linear-gradient(90deg, #ff9aa2, #ffd1d1);
   color: var(--deep-blue);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
+
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
 }
+
 @media (max-width: 768px) {
   #main-content {
     flex-direction: column;
