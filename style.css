@@ -786,65 +786,63 @@ footer a:focus-visible,
 }
 
 .slider {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: var(--slider-width);
+  position: relative; /* participate in normal flex flow */
+  width: 100%;
+  max-width: var(--slider-width);
   height: var(--slider-height);
   box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
 }
 
 .wrapper {
+  /* ensure the visible viewport is strictly clipped so slides
+     are never visible outside this box during animation */
   overflow: hidden;
   position: relative;
-  width: var(--slider-width);
+  width: 100%;
+  max-width: var(--slider-width);
   height: var(--slider-height);
   z-index: 1;
 }
 
 .slides {
+  /* Use transform-based sliding (GPU-friendly) instead of moving 'left'
+     which can produce subpixel gaps or require large fixed widths. Keep
+     the track the same width as the wrapper and let flex children size
+     themselves to 100% so each slide always fills the viewport. */
   display: flex;
   position: relative;
   top: 0;
-  left: calc(-1 * var(--slider-width));
-  width: 10000px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateX(0);
+  will-change: transform;
 }
 
 .slides.shifting {
-  transition: left 0.2s ease-out;
+  /* Enable animation only while shifting to prevent snapping adjustments from animating */
+  transition: transform 0.2s ease-out;
 }
 
 .slide {
-  width: var(--slider-width);
-  height: var(--slider-height);
+  /* Each slide should exactly match the wrapper viewport so there's
+     never any partial exposure between slides. Use flex-basis 100% and
+     avoid animating width/height to prevent intermediate states. */
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  transition: all 1s;
-  position: relative;
+  align-items: center;
+  transition: transform 0.25s ease; /* optional per-slide micro animation */
   background: #ffcf47;
   border-radius: 2px;
-}
-
-/* Converted nested SASS rules to flat CSS selectors for valid CSS */
-.slider.loaded .slide:nth-child(2),
-.slider.loaded .slide:nth-child(7) {
-  background: #ffcf47;
-}
-.slider.loaded .slide:nth-child(1),
-.slider.loaded .slide:nth-child(6) {
-  background: #7adcef;
-}
-.slider.loaded .slide:nth-child(3) {
-  background: #3cff96;
-}
-.slider.loaded .slide:nth-child(4) {
-  background: #a78df5;
-}
-.slider.loaded .slide:nth-child(5) {
-  background: #ff8686;
+  text-align: center;
+  font-weight: 700;
+  font-size: 32px;
 }
 
 .control {
@@ -869,12 +867,12 @@ footer a:focus-visible,
 
 .prev {
   background-image: url(https://cdn0.iconfinder.com/data/icons/navigation-set-arrows-part-one/32/ChevronLeft-512.png);
-  left: -20px;
+  left: 12px; /* keep controls inside the slider bounds */
 }
 
 .next {
   background-image: url(https://cdn0.iconfinder.com/data/icons/navigation-set-arrows-part-one/32/ChevronRight-512.png);
-  right: -20px;
+  right: 12px; /* keep controls inside the slider bounds */
 }
 
 .prev:active,

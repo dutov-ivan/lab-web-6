@@ -59,6 +59,55 @@ function slide(wrapper, items, prev, next) {
   items.insertBefore(cloneLast, firstSlide);
   wrapper.classList.add("loaded");
 
+  // Helper to read/modify current translateX of items (works with matrix/matrix3d)
+  function getTranslateX(el) {
+    var style = window.getComputedStyle(el);
+    var matrix = style.transform || style.webkitTransform;
+    if (!matrix || matrix === "none") return 0;
+    var m = matrix.match(/matrix\(([-0-9e., ]+)\)/);
+    if (m) {
+      var parts = m[1].split(",");
+      return parseFloat(parts[4]);
+    }
+    var m3 = matrix.match(/matrix3d\(([-0-9e., ]+)\)/);
+    if (m3) {
+      var parts3 = m3[1].split(",");
+      return parseFloat(parts3[12]);
+    }
+    return 0;
+  }
+
+  function setTranslateX(el, x, instant) {
+    if (instant) {
+      // Temporarily disable inline transition to avoid unintended animation
+      var prev = el.style.transition;
+      el.style.transition = "none";
+      el.style.transform = "translateX(" + x + "px)";
+      // Force reflow to apply transform immediately, then restore
+      void el.offsetHeight; // reflow
+      el.style.transition = prev;
+    } else {
+      el.style.transform = "translateX(" + x + "px)";
+    }
+  }
+
+  // Set initial position so the first real slide is visible (because we inserted a clone at the start)
+  // Use pixel math based on slideSize rather than relying on CSS 'left'.
+  setTranslateX(items, -slideSize, true);
+
+  // Utility to compute current slide width (handles responsive changes)
+  function getSlideSize() {
+    var s = items.getElementsByClassName("slide")[0];
+    return s ? s.offsetWidth : 0;
+  }
+
+  // Keep track of index-based positioning after resize
+  window.addEventListener("resize", function () {
+    // Snap track to the correct pixel position for the current index
+    var s = getSlideSize();
+    setTranslateX(items, -((index + 1) * s), true);
+  });
+
   // Mouse events
   items.onmousedown = dragStart;
 
@@ -85,7 +134,7 @@ function slide(wrapper, items, prev, next) {
   function dragStart(e) {
     e = e || window.event;
     e.preventDefault();
-    posInitial = items.offsetLeft;
+    posInitial = getTranslateX(items);
 
     if (e.type == "touchstart") {
       posX1 = e.touches[0].clientX;
@@ -106,17 +155,18 @@ function slide(wrapper, items, prev, next) {
       posX2 = posX1 - e.clientX;
       posX1 = e.clientX;
     }
-    items.style.left = items.offsetLeft - posX2 + "px";
+    // move by delta using translateX so animation stays GPU-accelerated
+    setTranslateX(items, getTranslateX(items) - posX2);
   }
 
   function dragEnd(e) {
-    posFinal = items.offsetLeft;
+    posFinal = getTranslateX(items);
     if (posFinal - posInitial < -threshold) {
       shiftSlide(1, "drag");
     } else if (posFinal - posInitial > threshold) {
       shiftSlide(-1, "drag");
     } else {
-      items.style.left = posInitial + "px";
+      setTranslateX(items, posInitial, true);
     }
 
     document.onmouseup = null;
@@ -130,15 +180,16 @@ function slide(wrapper, items, prev, next) {
 
     items.classList.add("shifting");
 
+    var s = getSlideSize();
     if (!action) {
-      posInitial = items.offsetLeft;
+      posInitial = getTranslateX(items);
     }
 
     if (dir == 1) {
-      items.style.left = posInitial - slideSize + "px";
+      setTranslateX(items, posInitial - s);
       index++;
     } else if (dir == -1) {
-      items.style.left = posInitial + slideSize + "px";
+      setTranslateX(items, posInitial + s);
       index--;
     }
 
@@ -166,13 +217,18 @@ function slide(wrapper, items, prev, next) {
 
     items.classList.remove("shifting");
 
+    // recompute slide width in case it changed mid-transition
+    var s = getSlideSize();
+
     if (index == -1) {
-      items.style.left = -(slidesLength * slideSize) + "px";
+      // jump to the last real slide
+      setTranslateX(items, -(slidesLength * s), true);
       index = slidesLength - 1;
     }
 
     if (index == slidesLength) {
-      items.style.left = -(1 * slideSize) + "px";
+      // jumped to the clone-of-first, snap back to real first slide
+      setTranslateX(items, -(1 * s), true);
       index = 0;
     }
 
