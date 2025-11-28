@@ -1,5 +1,7 @@
 // Receiver script: loads carousel slides from load.php and polls for updates.
 (function () {
+  // Maintain last known slides array to decide if current slide was deleted
+  let _lastSlides = null;
   async function fetchSlidesOnce() {
     try {
       const resp = await fetch("load.php", {
@@ -34,7 +36,28 @@
         window.SalvadorCommonCarousel &&
         typeof window.SalvadorCommonCarousel.setSlides === "function"
       ) {
-        window.SalvadorCommonCarousel.setSlides(slides);
+        // Determine current index if possible
+        let currentIndex = 0;
+        try {
+          const slider = document.getElementById("slider");
+          if (slider && typeof slider._getCurrentIndex === "function") {
+            currentIndex = slider._getCurrentIndex();
+          }
+        } catch (_) {}
+
+        // Decide target index: preserve current unless it no longer exists due to deletion
+        let targetIndex = currentIndex;
+        const newLen = slides.length;
+        // if slide count decreased and currentIndex is out of bounds, clamp to last slide
+        if (newLen === 0) {
+          targetIndex = 0;
+        } else if (currentIndex >= newLen) {
+          targetIndex = newLen - 1;
+        }
+
+        // Apply slides with target index to avoid moving unless deleted
+        window.SalvadorCommonCarousel.setSlides(slides, { targetIndex });
+        _lastSlides = slides;
         // reset the countdown timer to 5 seconds after each successful update
       } else {
         console.warn("receiver: carousel API not available yet");

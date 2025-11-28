@@ -131,6 +131,22 @@ function slide(wrapper, items, prev, next) {
   // Transition events
   items.addEventListener("transitionend", checkIndex);
 
+  // Public helpers bound to wrapper so external code can preserve/restore index without reflow glitches
+  wrapper._getCurrentIndex = function () {
+    return index;
+  };
+  wrapper._setIndex = function (newIndex, instant) {
+    var s = getSlideSize();
+    // clamp newIndex to valid range
+    var clamped = Math.max(
+      0,
+      Math.min(slidesLength - 1, Number(newIndex) || 0)
+    );
+    index = clamped;
+    // position track: account for leading clone
+    setTranslateX(items, -((index + 1) * s), !!instant);
+  };
+
   function dragStart(e) {
     e = e || window.event;
     e.preventDefault();
@@ -269,7 +285,8 @@ window.SalvadorCommonCarousel.init = function () {
   }
 };
 
-window.SalvadorCommonCarousel.setSlides = function (slidesArray) {
+window.SalvadorCommonCarousel.setSlides = function (slidesArray, options) {
+  options = options || {};
   // slidesArray is expected to be an array of slide data. We will render simple slides.
   slider = document.getElementById("slider");
   sliderItems =
@@ -364,8 +381,26 @@ window.SalvadorCommonCarousel.setSlides = function (slidesArray) {
 
   // remove any previous 'loaded' marker so init can run cleanly
   slider.classList.remove("loaded");
+  // capture current index prior to re-init if available
+  var prevIndex = 0;
+  try {
+    if (typeof slider._getCurrentIndex === "function") {
+      prevIndex = slider._getCurrentIndex();
+    }
+  } catch (_) {}
+
   // re-init carousel behaviour now that slides exist
-  return window.SalvadorCommonCarousel.init();
+  var ok = window.SalvadorCommonCarousel.init();
+  if (ok) {
+    var targetIndex =
+      typeof options.targetIndex === "number" ? options.targetIndex : prevIndex;
+    try {
+      if (typeof slider._setIndex === "function") {
+        slider._setIndex(targetIndex, true);
+      }
+    } catch (_) {}
+  }
+  return ok;
 };
 
 // auto-init when script loads (best-effort)
