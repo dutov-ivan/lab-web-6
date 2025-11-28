@@ -45,6 +45,14 @@
           <h2>Featured book: Surreal by Michèle Gerber Klein</h2>
         </div>
         <div id="main-content">
+          <!-- Shared carousel preview (uses common/carousel.js) -->
+          <div id="slider" class="slider">
+            <div class="wrapper">
+              <div class="slides" id="slides"><!-- populated by JS --></div>
+            </div>
+            <div class="control prev" id="prev" aria-label="Previous"></div>
+            <div class="control next" id="next" aria-label="Next"></div>
+          </div>
           <form class="carousel-form" novalidate>
             <div class="form-row">
               <label for="modeSelect">Mode</label>
@@ -219,6 +227,7 @@
       >
     </footer>
     <!-- Hamburger/menu behavior handled via pure CSS (checkbox + :checked). JS removed. -->
+    <script src="common/carousel.js"></script>
     <script src="send.js"></script>
   </body>
 </html>

@@ -1,0 +1,19 @@
+{
+    "slides": [
+        {
+            "text": "New slide",
+            "backgroundColor": "rgb(222, 221, 218)",
+            "textColor": "rgb(237, 51, 59)"
+        },
+        {
+            "text": "New slide",
+            "backgroundColor": "rgb(145, 65, 172)",
+            "textColor": "rgb(249, 240, 107)"
+        },
+        {
+            "text": "wowowowo",
+            "backgroundColor": "rgb(192, 28, 40)",
+            "textColor": "rgb(249, 240, 107)"
+        }
+    ]
+}
