@@ -6,7 +6,7 @@ var slider = document.getElementById("slider"),
   next = document.getElementById("next");
 
 /**
- * Core sliding behaviour. Expects wrapper (outer slider), items (container with .slide children), prev/next controls.
+ * Core sliding behavior. Expects wrapper (outer slider), items (container with .slide children), prev/next controls.
  * This function is defensive: it will bail out if required elements are missing.
  */
 function slide(wrapper, items, prev, next) {
@@ -272,7 +272,7 @@ window.SalvadorCommonCarousel.init = function () {
     return false;
   }
 
-  // call slide to wire up behaviour
+  // call slide to wire up behavior
   try {
     slide(slider, sliderItems, prev, next);
     return true;
@@ -389,7 +389,7 @@ window.SalvadorCommonCarousel.setSlides = function (slidesArray, options) {
     }
   } catch (_) {}
 
-  // re-init carousel behaviour now that slides exist
+  // re-init carousel behavior now that slides exist
   var ok = window.SalvadorCommonCarousel.init();
   if (ok) {
     var targetIndex =

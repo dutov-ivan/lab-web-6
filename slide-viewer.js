@@ -1,6 +1,5 @@
 // Receiver script: loads carousel slides from load.php and polls for updates.
 (function () {
-  // Maintain last known slides array to decide if current slide was deleted
   let _lastSlides = null;
   async function fetchSlidesOnce() {
     try {
@@ -103,10 +102,8 @@
         try {
           const prev = Date.now();
           await refreshSlides();
-          // reset and start countdown after successful refresh
           startCountdown(5);
         } catch (err) {
-          // refreshSlides already logs errors; still continue polling
           console.error(
             "receiver: unexpected error in refreshSlides loop:",
             err
